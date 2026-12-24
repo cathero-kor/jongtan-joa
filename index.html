@@ -156,7 +156,10 @@
     .bonus-cell-inner { display:contents; } .boss-bonus-value { color:#ff6969; font-size:19.5px; font-weight:1000; white-space:nowrap; }
     .mini:has(.boss-bonus-details) { grid-template-rows:12px 30px minmax(12px, auto); }
     .boss-bonus-details { display:flex; align-items:baseline; justify-content:center; gap:4px; white-space:nowrap; font-size:19.5px; font-weight:1000; line-height:1; }
-    .boss-upper2-value { color:#76e58c; font-size:10px; }
+    .boss-upper2-value { color:#91ff9f; font-size:10px; }
+    .boss-bonus-details .server-bonus-text { color:#ffe16a; }
+    .boss-bonus-details .boss-upper2-value,
+    .boss-bonus-details .server-bonus-text { text-shadow:0 1px 0 #101820; }
     @media (max-width:600px) {
       .mini:has(.boss-bonus-details) { grid-template-rows:10px 27px minmax(10px, auto); }
       .boss-bonus-value,.boss-bonus-details { font-size:clamp(12px, 3.4vw, 17px); }
