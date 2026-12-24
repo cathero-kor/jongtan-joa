@@ -154,6 +154,13 @@
     }
     .battle-row input { width:100%; height:30px; font-size:13px; padding:0 2px; align-self:center; justify-self:center; }
     .bonus-cell-inner { display:contents; } .boss-bonus-value { color:#ff6969; font-size:19.5px; font-weight:1000; white-space:nowrap; }
+    .mini:has(.boss-bonus-details) { grid-template-rows:12px 30px minmax(12px, auto); }
+    .boss-bonus-details { display:flex; align-items:baseline; justify-content:center; gap:4px; white-space:nowrap; font-size:19.5px; font-weight:1000; line-height:1; }
+    .boss-upper2-value { color:#76e58c; font-size:10px; }
+    @media (max-width:600px) {
+      .mini:has(.boss-bonus-details) { grid-template-rows:10px 27px minmax(10px, auto); }
+      .boss-bonus-value,.boss-bonus-details { font-size:clamp(12px, 3.4vw, 17px); }
+    }
     .server-bonus-text { color:var(--gold2); font-size:10px; font-weight:1000; text-align:center; line-height:1; display:none; text-shadow:2px 2px 0 #000; position:static; min-height:10px; }
     .time-text { color:#d9e0e8; font-size:10px; font-weight:1000; line-height:1; margin:0; text-align:center; white-space:nowrap; text-shadow:2px 2px 0 #000; position:static; min-height:10px; }
     .weapon-box {
@@ -343,7 +350,7 @@
       .score-box { min-height:52px; padding:5px 4px; border-width:1px; }
       .result.hp-text { font-size:clamp(13px,3.2vw,17px); }
       .ratio-text { font-size:clamp(10px,2.7vw,13px); margin-top:3px; }
-      .server-bonus-text,.time-text { font-size:9px; }
+      .boss-upper2-value,.server-bonus-text,.time-text { font-size:9px; }
       .time-text,.server-bonus-text { min-height:9px; }
       .desc { font-size:12px; }
       .bonus-edit-grid { grid-template-columns:1fr; }
@@ -1421,7 +1428,7 @@ const REGION_BONUS_TYPES = [
               <div class="battle-row rank-${i + 1}">
                 <div class="emblem-zone"><span class="crown${['시러', '선킹'].includes(players[i].name) ? ' silver-crown' : ''}" aria-hidden="true">👑</span><img class="emblem-img" src="${EMBLEM_SRC}" alt="길드 문양" /></div>
                 <div class="member-name" title="${escapeHtml(players[i].name)}">${escapeHtml(players[i].name)}</div>
-                <div class="mini"><div class="mini-title">격추(%)</div><div class="bonus-cell-inner">${isSharedDataLoading ? '<div class="bonus-loading-label">불러오는 중</div>' : `<span class="boss-bonus-value">${players[i].baseBonus}</span>`}<span class="server-bonus-text"></span></div></div>
+                <div class="mini"><div class="mini-title">격추(%)</div><div class="bonus-cell-inner">${isSharedDataLoading ? '<div class="bonus-loading-label">불러오는 중</div>' : `<span class="boss-bonus-value boss-base-value">${players[i].baseBonus}</span>`}<div class="boss-bonus-details"><span class="boss-upper2-value"${players[i].upper2Bonus > 0 ? "" : " hidden"}>+${players[i].upper2Bonus}%</span><span class="server-bonus-text"></span></div></div></div>
                 <div class="mini"><div class="mini-title">비율(%)</div><input class="ratio-input" type="number" step="0.01" value="${formatRatio(players[i].ratio)}" /></div>
                 <div class="mini time-mini"><div class="mini-title">시간(초)</div><input class="time-input" type="number" step="1" min="0" value="${players[i].time}" /><div class="time-text">${formatMinuteSecond(players[i].time)}</div></div>
                 <div class="weapon-box">⚔️</div>
@@ -1445,7 +1452,13 @@ const REGION_BONUS_TYPES = [
         row.style.display = visible ? '' : 'none'; if (!visible) return;
         const result = calculatePlayer(player); totalRatio += result.ratio; totalAssignedHp += result.assignedHp; totalTime += result.time;
         const ratioInput = row.querySelector('.ratio-input'); const timeInput = row.querySelector('.time-input');
-        const bonusValue = row.querySelector('.boss-bonus-value'); if (bonusValue) bonusValue.textContent = player.baseBonus;
+        const bonusValue = row.querySelector('.boss-base-value');
+        if (bonusValue) bonusValue.textContent = player.baseBonus;
+        const upper2Value = row.querySelector('.boss-upper2-value');
+        if (upper2Value) {
+          upper2Value.textContent = '+' + player.upper2Bonus + '%';
+          upper2Value.hidden = player.upper2Bonus <= 0;
+        }
         if (document.activeElement !== ratioInput) ratioInput.value = formatRatio(player.ratio);
         if (document.activeElement !== timeInput) timeInput.value = result.time;
         const serverBonusText = row.querySelector('.server-bonus-text');
